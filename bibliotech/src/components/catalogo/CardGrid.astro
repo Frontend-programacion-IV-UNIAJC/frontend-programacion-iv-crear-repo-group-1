@@ -15,16 +15,29 @@ type Libro = {
 
 interface Props {
   libros: Libro[];
+  mostrar?: number;
 }
 
-const { libros = [] } = Astro.props as Props;
+const { libros = [], mostrar = libros.length } = Astro.props as Props;
+
+const normalizar = (texto: string) =>
+  texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
 ---
 
-<div class="tarjetas">
-  {libros.map((libro) => (
-    <Card libro={libro} />
+<ul class="tarjetas rejilla">
+  {libros.map((libro, i) => (
+    <li
+      hidden={i >= mostrar}
+      data-id={String(libro.id)}
+      data-categoria={libro.categoria}
+      data-buscar={normalizar(
+        [libro.titulo, libro.autor, libro.categoria, libro.anio].join(" ")
+      )}
+    >
+      <Card libro={libro} />
+    </li>
   ))}
-</div>
+</ul>
 
 <style>
   .tarjetas {
@@ -33,6 +46,18 @@ const { libros = [] } = Astro.props as Props;
     gap: 1.5rem;
     width: 100%;
     align-items: stretch;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .tarjetas li {
+    min-width: 0;
+  }
+
+  /* Ocultar las tarjetas que no pertenecen a la página actual */
+  .tarjetas li[hidden] {
+    display: none !important;
   }
 
   @media (max-width: 480px) {

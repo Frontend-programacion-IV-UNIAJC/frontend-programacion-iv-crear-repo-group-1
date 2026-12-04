@@ -1,53 +1,48 @@
 
 ---
 interface Props {
-  paginaActual?: number;
   totalPaginas?: number;
 }
 
-const {
-  paginaActual = 1,
-  totalPaginas = 1
-}: Props = Astro.props;
-
-const paginaAnterior = Math.max(1, paginaActual - 1);
-const paginaSiguiente = Math.min(totalPaginas, paginaActual + 1);
-
-const parametros = Astro.url.searchParams;
+const { totalPaginas = 1 } = Astro.props;
 ---
 
-<nav class="paginacion" aria-label="Paginación del catálogo">
-  <a
-    class:list={[
-      "paginacion__boton",
-      { "paginacion__boton--desactivado": paginaActual <= 1 }
-    ]}
-    href={`?${new URLSearchParams({
-      ...Object.fromEntries(parametros),
-      pagina: String(paginaAnterior)
-    })}`}
-    aria-disabled={paginaActual <= 1}
+<nav
+  id="paginacion"
+  class="paginacion"
+  aria-label="Paginación del catálogo"
+  hidden={totalPaginas <= 1}
+>
+  <button
+    type="button"
+    class="paginacion__boton"
+    data-ir="anterior"
+    disabled
   >
     Anterior
-  </a>
+  </button>
 
-  <span class="paginacion__info">
-    Página {paginaActual} de {totalPaginas}
-  </span>
+  <div class="paginacion__numeros">
+    {Array.from({ length: totalPaginas }, (_, i) => i + 1).map((pagina) => (
+      <button
+        type="button"
+        class="paginacion__numero"
+        data-pagina={pagina}
+        aria-label={`Página ${pagina}`}
+      >
+        {pagina}
+      </button>
+    ))}
+  </div>
 
-  <a
-    class:list={[
-      "paginacion__boton",
-      { "paginacion__boton--desactivado": paginaActual >= totalPaginas }
-    ]}
-    href={`?${new URLSearchParams({
-      ...Object.fromEntries(parametros),
-      pagina: String(paginaSiguiente)
-    })}`}
-    aria-disabled={paginaActual >= totalPaginas}
+  <button
+    type="button"
+    class="paginacion__boton"
+    data-ir="siguiente"
+    disabled={totalPaginas <= 1}
   >
     Siguiente
-  </a>
+  </button>
 </nav>
 
 <style>
@@ -55,32 +50,35 @@ const parametros = Astro.url.searchParams;
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
     margin: 32px 0;
   }
 
-  .paginacion__boton {
-    padding: 10px 18px;
+  .paginacion__numeros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .paginacion__boton,
+  .paginacion__numero {
+    padding: 10px 16px;
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius-lg);
     background: var(--color-surface);
     color: var(--color-text);
-    text-decoration: none;
     font-weight: 600;
+    cursor: pointer;
   }
 
-  .paginacion__boton:hover {
+  .paginacion__numero[aria-current="page"] {
     background: var(--color-primary);
     color: white;
   }
 
-  .paginacion__boton--desactivado {
+  .paginacion button:disabled {
     opacity: 0.4;
-    pointer-events: none;
-  }
-
-  .paginacion__info {
-    color: var(--color-text-secondary);
-    font-weight: 600;
+    cursor: not-allowed;
   }
 </style>

@@ -9,6 +9,7 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
 <article
   class="libro"
+  data-id={String(libro.id)}
   data-titulo={libro.titulo}
   data-autor={libro.autor}
   data-categoria={libro.categoria}
@@ -31,9 +32,22 @@ const base = import.meta.env.BASE_URL.endsWith("/")
       Año: {libro.anio || "No disponible"}
     </p>
 
+    <p class="descripcion">
+      {libro.descripcion || "Descripción no disponible."}
+    </p>
+
     <a href={`${base}catalogo/${libro.id}/`} class="boton">
       Ver detalles
     </a>
+
+    <button
+      type="button"
+      class="boton-favorito"
+      data-favorito={String(libro.id)}
+      aria-pressed="false"
+    >
+      ♡ Agregar a favoritos
+    </button>
   </div>
 </article>
 
@@ -74,6 +88,17 @@ const base = import.meta.env.BASE_URL.endsWith("/")
     font-size: 0.9rem;
   }
 
+  .descripcion {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-text);
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   .boton {
     display: inline-block;
     margin-top: 16px;
@@ -85,5 +110,23 @@ const base = import.meta.env.BASE_URL.endsWith("/")
 
   .boton:hover {
     background: var(--color-primary-dark);
+  }
+
+  .boton-favorito {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .boton-favorito:hover,
+  .boton-favorito[aria-pressed="true"] {
+    background: var(--color-primary);
+    color: white;
   }
 </style>

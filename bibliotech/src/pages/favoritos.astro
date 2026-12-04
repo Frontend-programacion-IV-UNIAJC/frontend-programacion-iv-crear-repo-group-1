@@ -1,0 +1,152 @@
+
+---
+import Layout from "../layouts/Layout.astro";
+import { obtenerLibros } from "../services/api.js";
+import CardGrid from "../components/catalogo/CardGrid.astro";
+
+const libros = await obtenerLibros();
+---
+
+<Layout
+  titulo="Mis favoritos | BiblioTech"
+  descripcion="Consulta los libros que has guardado como favoritos."
+  activo="favoritos"
+>
+  <section class="contenedor favoritos">
+    <div class="encabezado">
+      <p class="rotulo">Tu biblioteca personal</p>
+      <h1>Mis favoritos</h1>
+      <p>Encuentra aquí los libros que has guardado.</p>
+    </div>
+
+    <noscript>
+      <p class="aviso">
+        Para consultar y administrar tus favoritos, debes activar JavaScript en tu navegador.
+      </p>
+    </noscript>
+
+    <p id="contador" class="contador" role="status"></p>
+
+    <div id="resultados">
+      <CardGrid libros={libros} mostrar={0} />
+    </div>
+
+    <div id="sin-favoritos" hidden>
+      <h2>Aún no tienes libros favoritos</h2>
+      <p>Explora el catálogo y agrega los libros que más te interesen.</p>
+      <a href="../catalogo/" class="boton">Explorar catálogo</a>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { obtenerFavoritos } from "../scripts/favoritos.js";
+
+  const tarjetas = Array.from(
+    document.querySelectorAll<HTMLLIElement>(".rejilla > li")
+  );
+
+  const contador = document.querySelector<HTMLElement>("#contador");
+  const mensaje = document.querySelector<HTMLElement>("#sin-favoritos");
+  const resultados = document.querySelector<HTMLElement>("#resultados");
+
+  function mostrarFavoritos() {
+    const favoritos = obtenerFavoritos();
+    let cantidad = 0;
+
+    tarjetas.forEach((tarjeta) => {
+      const id = tarjeta.dataset.id || "";
+      const esFavorito = favoritos.includes(id);
+
+      tarjeta.hidden = !esFavorito;
+
+      if (esFavorito) {
+        cantidad++;
+      }
+    });
+
+    if (contador) {
+      contador.textContent =
+        cantidad === 1
+          ? "1 libro favorito"
+          : `${cantidad} libros favoritos`;
+    }
+
+    if (mensaje) {
+      mensaje.hidden = cantidad > 0;
+    }
+
+    if (resultados) {
+      resultados.hidden = cantidad === 0;
+    }
+  }
+
+  // Escuchar los cambios realizados desde cualquier página.
+  window.addEventListener("favoritos:cambio", mostrarFavoritos);
+
+  // Mostrar los favoritos guardados al entrar.
+  mostrarFavoritos();
+</script>
+
+<style>
+  :global([hidden]) {
+    display: none !important;
+  }
+
+  .favoritos {
+    padding-top: 48px;
+    padding-bottom: 64px;
+  }
+
+  .encabezado {
+    margin-bottom: 28px;
+  }
+
+  .rotulo {
+    color: var(--color-primary);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .encabezado h1 {
+    margin: 10px 0;
+    font-size: 2rem;
+  }
+
+  .contador {
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+
+  .aviso {
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+  }
+
+  #sin-favoritos {
+    padding: 40px 20px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+  }
+
+  #sin-favoritos h2 {
+    margin-bottom: 12px;
+  }
+
+  .boton {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 18px;
+    color: white;
+    background: var(--color-primary);
+    border-radius: var(--border-radius-md);
+  }
+
+  .boton:hover {
+    background: var(--color-primary-dark);
+  }
+</style>

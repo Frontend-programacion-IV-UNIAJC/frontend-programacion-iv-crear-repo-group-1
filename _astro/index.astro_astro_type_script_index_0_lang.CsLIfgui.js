@@ -1,0 +1,1 @@
+import"./favoritos.DUUfb1Us.js";

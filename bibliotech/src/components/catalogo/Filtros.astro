@@ -15,28 +15,32 @@ const {
   <h2 class="filtros__titulo">Categorías</h2>
 
   <nav class="filtros__lista" aria-label="Filtrar libros por categoría">
-    <a
-      href="#"
-      data-categoria="Todas"
+    <button
+      type="button"
+      data-grupo="categoria"
+      data-valor="Todas"
+      aria-pressed={categoriaSeleccionada === "Todas"}
       class:list={[
         "filtros__opcion",
         { "filtros__opcion--activa": categoriaSeleccionada === "Todas" }
       ]}
     >
       Todas
-    </a>
+    </button>
 
     {categorias.map((categoria) => (
-      <a
-        href="#"
-        data-categoria={categoria}
+      <button
+        type="button"
+        data-grupo="categoria"
+        data-valor={categoria}
+        aria-pressed={categoriaSeleccionada === categoria}
         class:list={[
           "filtros__opcion",
           { "filtros__opcion--activa": categoriaSeleccionada === categoria }
         ]}
       >
         {categoria}
-      </a>
+      </button>
     ))}
   </nav>
 </aside>
@@ -63,9 +67,12 @@ const {
 
   .filtros__opcion {
     padding: 10px 12px;
+    border: none;
     border-radius: 8px;
     color: var(--color-text-secondary);
-    text-decoration: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
     transition: background 0.2s ease;
   }
 

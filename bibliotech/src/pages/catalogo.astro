@@ -5,6 +5,7 @@ import { obtenerLibros } from "../services/api.js";
 import CardGrid from "../components/catalogo/CardGrid.astro";
 import Filtros from "../components/catalogo/Filtros.astro";
 import BarraDeBusqueda from "../components/catalogo/BarraDeBusqueda.astro";
+import Paginacion from "../components/catalogo/Paginacion.astro";
 
 interface Libro {
   id: string | number;
@@ -36,81 +37,201 @@ const categorias: string[] = Array.from(
     </div>
 
     <BarraDeBusqueda />
+
     <Filtros categorias={categorias} />
 
-    <p id="contador" class="contador">
-      {libros.length} libros encontrados
-    </p>
+    <div class="resultados__encabezado">
+      <p id="contador" class="contador" role="status">
+        {libros.length === 1
+          ? "1 libro encontrado"
+          : `${libros.length} libros encontrados`}
+      </p>
 
-    <div id="resultados">
-      <CardGrid libros={libros} />
+      <button id="limpiar-filtros" type="button">
+        Limpiar búsqueda y filtros
+      </button>
     </div>
 
-    <p id="sin-resultados" class="sin-resultados" hidden>
-      No se encontraron libros con los filtros seleccionados.
-    </p>
+    <div id="resultados">
+      <CardGrid libros={libros} mostrar={0} />
+    </div>
+
+    <div id="sin-resultados" class="sin-resultados" hidden>
+      <h2>No se encontraron libros</h2>
+      <p>No hay libros que coincidan con la búsqueda y los filtros seleccionados.</p>
+      <button id="limpiar-desde-vacio" type="button">
+        Limpiar búsqueda y filtros
+      </button>
+    </div>
+
+    <Paginacion />
   </section>
 </Layout>
 
 <script>
+  import "../scripts/favoritos.js";
+
   const formulario = document.querySelector<HTMLFormElement>(".busqueda");
   const busqueda = document.querySelector<HTMLInputElement>("#buscar-libro");
 
-  const opcionesCategoria =
-    document.querySelectorAll<HTMLAnchorElement>(".filtros__opcion");
+  const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(
+    '.filtros__opcion[data-grupo="categoria"]'
+  );
 
   const contador = document.querySelector<HTMLElement>("#contador");
   const mensaje = document.querySelector<HTMLElement>("#sin-resultados");
 
+  const botonLimpiar = document.querySelector<HTMLButtonElement>(
+    "#limpiar-filtros"
+  );
+
+  const botonLimpiarVacio = document.querySelector<HTMLButtonElement>(
+    "#limpiar-desde-vacio"
+  );
+
+  const resultados = document.querySelector<HTMLElement>("#resultados");
+
+  const libros = Array.from(
+    document.querySelectorAll<HTMLLIElement>(".rejilla > li")
+  );
+
+  const paginacion = document.querySelector<HTMLElement>("#paginacion");
+
+  const botonAnterior = document.querySelector<HTMLButtonElement>(
+    '[data-ir="anterior"]'
+  );
+
+  const botonSiguiente = document.querySelector<HTMLButtonElement>(
+    '[data-ir="siguiente"]'
+  );
+
+  const numerosPagina = document.querySelector<HTMLElement>(
+    ".paginacion__numeros"
+  );
+
+  // Cantidad máxima de libros por página.
+  const LIBROS_POR_PAGINA = 6;
+
   let categoriaSeleccionada = "Todas";
+  let paginaActual = 1;
+  let librosFiltrados: HTMLLIElement[] = [];
+
+  function normalizar(texto: string) {
+    return texto
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  }
+
+  // PAGINACIÓN
+
+  function actualizarPaginacion() {
+    const totalPaginas = Math.ceil(
+      librosFiltrados.length / LIBROS_POR_PAGINA
+    );
+
+    if (!paginacion || !botonAnterior || !botonSiguiente || !numerosPagina) {
+      return;
+    }
+
+    paginacion.hidden = totalPaginas <= 1;
+    botonAnterior.disabled = paginaActual <= 1;
+    botonSiguiente.disabled = paginaActual >= totalPaginas;
+
+    numerosPagina.innerHTML = "";
+
+    for (let pagina = 1; pagina <= totalPaginas; pagina++) {
+      const boton = document.createElement("button");
+
+      boton.type = "button";
+      boton.className = "paginacion__numero";
+      boton.textContent = String(pagina);
+      boton.dataset.pagina = String(pagina);
+      boton.setAttribute("aria-label", `Página ${pagina}`);
+
+      if (pagina === paginaActual) {
+        boton.setAttribute("aria-current", "page");
+      }
+
+      boton.addEventListener("click", () => {
+        paginaActual = pagina;
+        mostrarPagina();
+      });
+
+      numerosPagina.appendChild(boton);
+    }
+  }
+
+  function mostrarPagina() {
+    const inicio = (paginaActual - 1) * LIBROS_POR_PAGINA;
+    const fin = inicio + LIBROS_POR_PAGINA;
+
+    // Ocultar todos los libros.
+    libros.forEach((libro) => {
+      libro.hidden = true;
+    });
+
+    // Mostrar únicamente los 6 libros de la página actual.
+    librosFiltrados.slice(inicio, fin).forEach((libro) => {
+      libro.hidden = false;
+    });
+
+    actualizarPaginacion();
+  }
+
+  // BÚSQUEDA Y FILTROS
 
   function filtrarLibros() {
-    const texto = busqueda?.value.toLowerCase().trim() || "";
-    const tarjetas = document.querySelectorAll<HTMLElement>(".libro");
+    const texto = normalizar(busqueda?.value || "");
 
-    let cantidad = 0;
+    librosFiltrados = libros.filter((libro) => {
+      const contenido = libro.dataset.buscar || "";
+      const categoria = normalizar(libro.dataset.categoria || "");
 
-    tarjetas.forEach((tarjeta) => {
-      const titulo = tarjeta.dataset.titulo?.toLowerCase() || "";
-      const autor = tarjeta.dataset.autor?.toLowerCase() || "";
-      const categoria = tarjeta.dataset.categoria || "";
-
-      const coincideTexto =
-        titulo.includes(texto) || autor.includes(texto);
+      const coincideTexto = contenido.includes(texto);
 
       const coincideCategoria =
         categoriaSeleccionada === "Todas" ||
-        categoria === categoriaSeleccionada;
+        categoria === normalizar(categoriaSeleccionada);
 
-      const mostrar = coincideTexto && coincideCategoria;
-
-      tarjeta.hidden = !mostrar;
-
-      if (mostrar) {
-        cantidad++;
-      }
+      return coincideTexto && coincideCategoria;
     });
 
+    const cantidad = librosFiltrados.length;
+
     if (contador) {
-      contador.textContent = `${cantidad} libros encontrados`;
+      contador.textContent =
+        cantidad === 1
+          ? "1 libro encontrado"
+          : `${cantidad} libros encontrados`;
     }
 
     if (mensaje) {
       mensaje.hidden = cantidad > 0;
     }
+
+    if (resultados) {
+      resultados.hidden = cantidad === 0;
+    }
+
+    // Cada búsqueda o filtro comienza nuevamente en la página 1.
+    paginaActual = 1;
+
+    mostrarPagina();
   }
 
-  opcionesCategoria.forEach((opcion) => {
-    opcion.addEventListener("click", (evento) => {
-      evento.preventDefault();
+  botonesFiltro.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      categoriaSeleccionada = boton.dataset.valor || "Todas";
 
-      categoriaSeleccionada = opcion.dataset.categoria || "Todas";
-
-      opcionesCategoria.forEach((elemento) => {
+      botonesFiltro.forEach((elemento) => {
         elemento.classList.remove("filtros__opcion--activa");
+        elemento.setAttribute("aria-pressed", "false");
       });
 
-      opcion.classList.add("filtros__opcion--activa");
+      boton.classList.add("filtros__opcion--activa");
+      boton.setAttribute("aria-pressed", "true");
 
       filtrarLibros();
     });
@@ -123,10 +244,58 @@ const categorias: string[] = Array.from(
     filtrarLibros();
   });
 
+  // LIMPIAR BÚSQUEDA Y FILTROS
+
+  function limpiarFiltros() {
+    if (busqueda) {
+      busqueda.value = "";
+    }
+
+    categoriaSeleccionada = "Todas";
+
+    botonesFiltro.forEach((boton) => {
+      const esTodas = boton.dataset.valor === "Todas";
+
+      boton.classList.toggle("filtros__opcion--activa", esTodas);
+      boton.setAttribute("aria-pressed", String(esTodas));
+    });
+
+    filtrarLibros();
+  }
+
+  botonLimpiar?.addEventListener("click", limpiarFiltros);
+  botonLimpiarVacio?.addEventListener("click", limpiarFiltros);
+
+  // CONTROLES DE PAGINACIÓN
+
+  botonAnterior?.addEventListener("click", () => {
+    if (paginaActual > 1) {
+      paginaActual--;
+      mostrarPagina();
+    }
+  });
+
+  botonSiguiente?.addEventListener("click", () => {
+    const totalPaginas = Math.ceil(
+      librosFiltrados.length / LIBROS_POR_PAGINA
+    );
+
+    if (paginaActual < totalPaginas) {
+      paginaActual++;
+      mostrarPagina();
+    }
+  });
+
+  // INICIALIZAR CATÁLOGO
+
   filtrarLibros();
 </script>
 
 <style>
+  :global([hidden]) {
+    display: none !important;
+  }
+
   .catalogo {
     padding-top: 48px;
     padding-bottom: 64px;
@@ -141,14 +310,47 @@ const categorias: string[] = Array.from(
     margin-bottom: 8px;
   }
 
-  .contador {
+  .resultados__encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
     margin: 24px 0;
+  }
+
+  .contador {
+    margin: 0;
     font-weight: 600;
+  }
+
+  #limpiar-filtros,
+  #limpiar-desde-vacio {
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  #limpiar-filtros:hover,
+  #limpiar-desde-vacio:hover {
+    background: var(--color-primary);
+    color: white;
   }
 
   .sin-resultados {
     padding: 32px;
     text-align: center;
+  }
+
+  .sin-resultados h2 {
+    margin-bottom: 12px;
+  }
+
+  .sin-resultados button {
+    margin-top: 16px;
   }
 
   @media (max-width: 600px) {
@@ -158,6 +360,11 @@ const categorias: string[] = Array.from(
 
     .encabezado h1 {
       font-size: 1.6rem;
+    }
+
+    .resultados__encabezado {
+      align-items: flex-start;
+      flex-direction: column;
     }
   }
 </style>

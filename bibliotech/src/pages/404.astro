@@ -1,0 +1,64 @@
+
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  titulo="Página no encontrada | BiblioTech"
+  descripcion="La página que buscas no existe."
+>
+  <section class="contenedor error">
+    <p class="codigo">404</p>
+    <h1>¡Ups! Página no encontrada</h1>
+    <p>
+      Lo sentimos, la página que buscas no existe o fue trasladada.
+    </p>
+
+    <a href={import.meta.env.BASE_URL} class="boton">
+      Volver al inicio
+    </a>
+  </section>
+</Layout>
+
+<style>
+  .error {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .codigo {
+    color: var(--color-primary);
+    font-size: clamp(5rem, 15vw, 9rem);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .error h1 {
+    margin-bottom: 12px;
+  }
+
+  .error > p:not(.codigo) {
+    color: var(--color-text-secondary);
+    margin-bottom: 28px;
+  }
+
+  .boton {
+    display: inline-block;
+    padding: 13px 22px;
+    background: var(--color-primary);
+    color: white;
+    border-radius: 8px;
+    font-weight: 700;
+  }
+
+  .boton:hover {
+    opacity: 0.9;
+  }
+</style>

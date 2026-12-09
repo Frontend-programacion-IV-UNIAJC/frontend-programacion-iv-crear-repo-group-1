@@ -5,25 +5,119 @@ import Layout from "../layouts/Layout.astro";
 
 <Layout
   titulo="Registro | BiblioTech"
-  descripcion="Crea tu cuenta en BiblioTech."
+  descripcion="Regístrate en BiblioTech."
   activo="registro"
 >
   <section class="contenedor pagina">
-    <p class="rotulo">Únete a BiblioTech</p>
-    <h1>Registro de usuarios</h1>
-    <p>Regístrate para comenzar a explorar nuestra biblioteca digital.</p>
-
-    <div class="pendiente">
-      El formulario de registro se desarrollará próximamente.
+    <div class="encabezado">
+      <p class="rotulo">Únete a BiblioTech</p>
+      <h1>Registro de usuarios</h1>
+      <p>Completa el formulario para comenzar a explorar nuestra biblioteca digital.</p>
     </div>
+
+    <form id="form-registro" class="formulario">
+      <div class="campo">
+        <label for="nombre">Nombre completo</label>
+        <input
+          type="text"
+          id="nombre"
+          name="nombre"
+          placeholder="Ingresa tu nombre"
+          autocomplete="name"
+          required
+          minlength="3"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="correo">Correo electrónico</label>
+        <input
+          type="email"
+          id="correo"
+          name="correo"
+          placeholder="ejemplo@correo.com"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="campo">
+        <label for="contrasena">Contraseña</label>
+        <input
+          type="password"
+          id="contrasena"
+          name="contrasena"
+          placeholder="Mínimo 8 caracteres"
+          autocomplete="new-password"
+          minlength="8"
+          required
+        />
+      </div>
+
+      <div class="campo">
+        <label for="confirmar">Confirmar contraseña</label>
+        <input
+          type="password"
+          id="confirmar"
+          name="confirmar"
+          placeholder="Repite tu contraseña"
+          autocomplete="new-password"
+          required
+        />
+      </div>
+
+      <button type="submit" class="boton-registro">
+        Crear cuenta
+      </button>
+
+      <p id="mensaje" class="mensaje" role="status" aria-live="polite"></p>
+    </form>
   </section>
 </Layout>
+
+<script>
+  const formulario = document.querySelector<HTMLFormElement>("#form-registro");
+  const contrasena = document.querySelector<HTMLInputElement>("#contrasena");
+  const confirmar = document.querySelector<HTMLInputElement>("#confirmar");
+  const mensaje = document.querySelector<HTMLParagraphElement>("#mensaje");
+
+  if (formulario && contrasena && confirmar && mensaje) {
+    confirmar.addEventListener("input", () => {
+      confirmar.setCustomValidity("");
+      mensaje.textContent = "";
+      mensaje.className = "mensaje";
+    });
+
+    formulario.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+
+      confirmar.setCustomValidity("");
+
+      if (contrasena.value !== confirmar.value) {
+        confirmar.setCustomValidity("Las contraseñas no coinciden.");
+        confirmar.reportValidity();
+        return;
+      }
+
+      mensaje.textContent =
+        "¡Formulario validado correctamente! El registro de cuentas estará disponible próximamente.";
+      mensaje.className = "mensaje exitoso";
+
+      formulario.reset();
+    });
+  }
+</script>
 
 <style>
   .pagina {
     padding-top: 48px;
-    padding-bottom: 48px;
-    min-height: 350px;
+    padding-bottom: 64px;
+    min-height: 500px;
+  }
+
+  .encabezado {
+    text-align: center;
+    margin-bottom: 32px;
   }
 
   .rotulo {
@@ -31,12 +125,76 @@ import Layout from "../layouts/Layout.astro";
     font-weight: 700;
   }
 
-  .pendiente {
-    margin-top: 28px;
-    padding: 36px 20px;
-    border: 2px dashed var(--border-color);
+  .formulario {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 28px;
+    border: 1px solid var(--border-color);
     border-radius: var(--border-radius-lg);
+    background: var(--color-surface);
+  }
+
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .campo label {
+    font-weight: 600;
+  }
+
+  .campo input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  .campo input:focus-visible,
+  .boton-registro:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .boton-registro {
+    width: 100%;
+    min-height: 46px;
+    border: none;
+    border-radius: var(--border-radius-md);
+    background: var(--color-primary);
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .boton-registro:hover {
+    opacity: 0.9;
+  }
+
+  .mensaje {
+    margin-top: 16px;
     text-align: center;
-    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+
+  .mensaje:empty {
+    display: none;
+  }
+
+  .exitoso {
+    color: var(--color-primary);
+  }
+
+  @media (max-width: 480px) {
+    .formulario {
+      padding: 20px 16px;
+    }
   }
 </style>

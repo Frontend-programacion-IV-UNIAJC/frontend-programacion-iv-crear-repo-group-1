@@ -1,0 +1,173 @@
+
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  titulo="Acerca de | BiblioTech"
+  descripcion="Conoce el proyecto BiblioTech y a su creador."
+  activo="acerca-de"
+>
+  <section class="contenedor pagina">
+    <div class="encabezado">
+      <p class="rotulo">Conoce nuestro proyecto</p>
+      <h1>Acerca de BiblioTech</h1>
+      <p>
+        Un espacio digital diseñado para facilitar el descubrimiento
+        y la consulta de libros.
+      </p>
+    </div>
+
+    <section class="bloque">
+      <h2>¿Qué es BiblioTech?</h2>
+      <p>
+        BiblioTech es una biblioteca digital que permite explorar un catálogo
+        de libros, consultar información bibliográfica y guardar títulos
+        favoritos de manera sencilla.
+      </p>
+    </section>
+
+    <section class="bloque">
+      <h2>Nuestro objetivo</h2>
+      <p>
+        Facilitar el acceso a la información bibliográfica mediante una
+        plataforma intuitiva, organizada y adaptable a diferentes dispositivos.
+      </p>
+    </section>
+
+    <section class="bloque">
+      <h2>¿Qué puedes hacer en BiblioTech?</h2>
+      <ul>
+        <li>Explorar libros disponibles en el catálogo.</li>
+        <li>Buscar títulos y autores.</li>
+        <li>Filtrar libros por categoría, autor y año.</li>
+        <li>Guardar tus libros favoritos.</li>
+        <li>Consultar los detalles de cada libro.</li>
+      </ul>
+    </section>
+
+    <section class="bloque creador">
+      <p class="rotulo">Detrás del proyecto</p>
+      <h2>¿Quién lo creó?</h2>
+      <div class="perfil">
+        <div class="avatar" aria-hidden="true">BC</div>
+        <div>
+          <h3>Brayan Esteban Cossio Muñoz</h3>
+          <p>Desarrollador de BiblioTech</p>
+        </div>
+      </div>
+      <p>
+        Proyecto desarrollado de manera individual como parte de la
+        asignatura Programación IV de la UNIAJC.
+      </p>
+    </section>
+
+    <section class="bloque">
+      <h2>Fuente de información</h2>
+      <p>
+        Los datos bibliográficos se consultan mediante
+        <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer">
+          Open Library
+        </a>.
+      </p>
+    </section>
+
+    <p class="nota">
+      Proyecto académico de Programación IV — UNIAJC.
+    </p>
+  </section>
+</Layout>
+
+<style>
+  .pagina {
+    max-width: 850px;
+    padding-top: 48px;
+    padding-bottom: 64px;
+  }
+
+  .encabezado {
+    margin-bottom: 36px;
+  }
+
+  .rotulo {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .encabezado h1 {
+    margin: 8px 0 12px;
+  }
+
+  .encabezado p:last-child {
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .bloque {
+    margin-bottom: 28px;
+    padding: 24px;
+    background: var(--color-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+  }
+
+  .bloque h2 {
+    margin-bottom: 12px;
+    font-size: 1.2rem;
+  }
+
+  .bloque p,
+  .bloque li {
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+  }
+
+  .bloque ul {
+    padding-left: 22px;
+  }
+
+  .bloque a {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .creador .rotulo {
+    margin-bottom: 8px;
+  }
+
+  .perfil {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: white;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .perfil h3 {
+    margin-bottom: 5px;
+  }
+
+  .perfil p {
+    margin: 0;
+  }
+
+  .nota {
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 36px;
+  }
+</style>

@@ -1,0 +1,199 @@
+
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  titulo="Contacto | BiblioTech"
+  descripcion="Comunícate con el equipo de BiblioTech."
+  activo="contacto"
+>
+  <section class="contenedor pagina">
+    <div class="encabezado">
+      <p class="rotulo">Estamos para ayudarte</p>
+      <h1>Contáctanos</h1>
+      <p>
+        ¿Tienes alguna pregunta, sugerencia o comentario? Escríbenos.
+        Nos gustaría conocer tu opinión.
+      </p>
+    </div>
+
+    <form id="formulario-contacto" class="formulario">
+      <div class="campo">
+        <label for="nombre">Nombre completo</label>
+        <input
+          type="text"
+          id="nombre"
+          name="nombre"
+          placeholder="Escribe tu nombre"
+          required
+          minlength="3"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="correo">Correo electrónico</label>
+        <input
+          type="email"
+          id="correo"
+          name="correo"
+          placeholder="ejemplo@correo.com"
+          required
+        />
+      </div>
+
+      <div class="campo">
+        <label for="asunto">Asunto</label>
+        <input
+          type="text"
+          id="asunto"
+          name="asunto"
+          placeholder="Motivo del mensaje"
+          required
+          minlength="3"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="mensaje">Mensaje</label>
+        <textarea
+          id="mensaje"
+          name="mensaje"
+          rows="6"
+          placeholder="Escribe tu mensaje aquí..."
+          required
+          minlength="10"
+        ></textarea>
+      </div>
+
+      <button type="submit" class="boton-enviar">
+        Enviar mensaje
+      </button>
+
+      <p id="respuesta-formulario" class="respuesta" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</Layout>
+
+<script>
+  const formulario = document.querySelector<HTMLFormElement>(
+    "#formulario-contacto"
+  );
+
+  const respuesta = document.querySelector<HTMLParagraphElement>(
+    "#respuesta-formulario"
+  );
+
+  formulario?.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+
+    if (!formulario.checkValidity()) {
+      formulario.reportValidity();
+      return;
+    }
+
+    if (respuesta) {
+      respuesta.textContent =
+        "¡Gracias por contactarnos! El formulario fue validado correctamente.";
+      respuesta.classList.add("respuesta--visible");
+    }
+
+    formulario.reset();
+  });
+</script>
+
+<style>
+  .pagina {
+    padding-top: 48px;
+    padding-bottom: 64px;
+    max-width: 760px;
+  }
+
+  .encabezado {
+    margin-bottom: 32px;
+  }
+
+  .rotulo {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .encabezado h1 {
+    margin: 8px 0 12px;
+  }
+
+  .encabezado > p:last-child {
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .formulario {
+    display: grid;
+    gap: 22px;
+    padding: 28px;
+    background: var(--color-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-lg);
+  }
+
+  .campo {
+    display: grid;
+    gap: 8px;
+  }
+
+  .campo label {
+    font-weight: 600;
+  }
+
+  .campo input,
+  .campo textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--color-background);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  .campo input:focus,
+  .campo textarea:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .campo textarea {
+    resize: vertical;
+  }
+
+  .boton-enviar {
+    padding: 13px 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--color-primary);
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .boton-enviar:hover {
+    opacity: 0.9;
+  }
+
+  .respuesta {
+    display: none;
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .respuesta--visible {
+    display: block;
+  }
+
+  @media (max-width: 480px) {
+    .formulario {
+      padding: 20px;
+    }
+  }
+</style>

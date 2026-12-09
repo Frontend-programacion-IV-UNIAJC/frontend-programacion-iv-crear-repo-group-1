@@ -51,6 +51,9 @@ const base = import.meta.env.BASE_URL.endsWith("/")
         <img
           src={libro.imagen || "https://placehold.co/300x450?text=Sin+portada"}
           alt={`Portada de ${libro.titulo}`}
+          fetchpriority="high"
+          loading="eager"
+          decoding="async"
         />
       </div>
 

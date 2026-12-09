@@ -21,16 +21,29 @@ interface Libro {
 const libros: Libro[] = await obtenerLibros();
 
 const categorias: string[] = Array.from(
-  new Set(libros.map((libro: Libro) => libro.categoria))
-);
+  new Set(libros.map((libro) => libro.categoria).filter(Boolean))
+).sort();
+
+const autores: string[] = Array.from(
+  new Set(libros.map((libro) => libro.autor).filter(Boolean))
+).sort();
+
+const anios: number[] = Array.from(
+  new Set(
+    libros
+      .map((libro) => Number(libro.anio))
+      .filter((anio) => Number.isFinite(anio) && anio > 0)
+  )
+).sort((a, b) => b - a);
 ---
 
 <Layout
   titulo="Catálogo | BiblioTech"
-  descripcion="Explora nuestro catálogo de libros"
+  descripcion="Explora nuestro catálogo de libros."
   activo="catalogo"
 >
   <section class="contenedor catalogo">
+
     <div class="encabezado">
       <h1>Catálogo de libros</h1>
       <p>Explora y encuentra libros de tu interés.</p>
@@ -38,7 +51,11 @@ const categorias: string[] = Array.from(
 
     <BarraDeBusqueda />
 
-    <Filtros categorias={categorias} />
+    <Filtros
+      categorias={categorias}
+      autores={autores}
+      anios={anios}
+    />
 
     <div class="resultados__encabezado">
       <p id="contador" class="contador" role="status">
@@ -58,65 +75,82 @@ const categorias: string[] = Array.from(
 
     <div id="sin-resultados" class="sin-resultados" hidden>
       <h2>No se encontraron libros</h2>
-      <p>No hay libros que coincidan con la búsqueda y los filtros seleccionados.</p>
+      <p>
+        No hay libros que coincidan con la búsqueda y los filtros seleccionados.
+      </p>
+
       <button id="limpiar-desde-vacio" type="button">
         Limpiar búsqueda y filtros
       </button>
     </div>
 
     <Paginacion />
+
   </section>
 </Layout>
 
 <script>
   import "../scripts/favoritos.js";
 
+  // ELEMENTOS DEL CATÁLOGO
+
   const formulario = document.querySelector<HTMLFormElement>(".busqueda");
-  const busqueda = document.querySelector<HTMLInputElement>("#buscar-libro");
+
+  const busqueda =
+    document.querySelector<HTMLInputElement>("#buscar-libro");
 
   const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(
     '.filtros__opcion[data-grupo="categoria"]'
   );
 
-  const contador = document.querySelector<HTMLElement>("#contador");
-  const mensaje = document.querySelector<HTMLElement>("#sin-resultados");
+  const filtroAutor =
+    document.querySelector<HTMLSelectElement>("#filtro-autor");
 
-  const botonLimpiar = document.querySelector<HTMLButtonElement>(
-    "#limpiar-filtros"
-  );
+  const filtroAnio =
+    document.querySelector<HTMLSelectElement>("#filtro-anio");
 
-  const botonLimpiarVacio = document.querySelector<HTMLButtonElement>(
-    "#limpiar-desde-vacio"
-  );
+  const contador =
+    document.querySelector<HTMLElement>("#contador");
 
-  const resultados = document.querySelector<HTMLElement>("#resultados");
+  const mensaje =
+    document.querySelector<HTMLElement>("#sin-resultados");
+
+  const botonLimpiar =
+    document.querySelector<HTMLButtonElement>("#limpiar-filtros");
+
+  const botonLimpiarVacio =
+    document.querySelector<HTMLButtonElement>("#limpiar-desde-vacio");
+
+  const resultados =
+    document.querySelector<HTMLElement>("#resultados");
 
   const libros = Array.from(
     document.querySelectorAll<HTMLLIElement>(".rejilla > li")
   );
 
-  const paginacion = document.querySelector<HTMLElement>("#paginacion");
+  // ELEMENTOS DE PAGINACIÓN
 
-  const botonAnterior = document.querySelector<HTMLButtonElement>(
-    '[data-ir="anterior"]'
-  );
+  const paginacion =
+    document.querySelector<HTMLElement>("#paginacion");
 
-  const botonSiguiente = document.querySelector<HTMLButtonElement>(
-    '[data-ir="siguiente"]'
-  );
+  const botonAnterior =
+    document.querySelector<HTMLButtonElement>('[data-ir="anterior"]');
 
-  const numerosPagina = document.querySelector<HTMLElement>(
-    ".paginacion__numeros"
-  );
+  const botonSiguiente =
+    document.querySelector<HTMLButtonElement>('[data-ir="siguiente"]');
 
-  // Cantidad máxima de libros por página.
+  const numerosPagina =
+    document.querySelector<HTMLElement>(".paginacion__numeros");
+
   const LIBROS_POR_PAGINA = 6;
 
   let categoriaSeleccionada = "Todas";
   let paginaActual = 1;
   let librosFiltrados: HTMLLIElement[] = [];
 
-  function normalizar(texto: string) {
+  // NORMALIZAR TEXTO
+
+  function normalizar(texto: string): string {
     return texto
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
@@ -124,18 +158,24 @@ const categorias: string[] = Array.from(
       .trim();
   }
 
-  // PAGINACIÓN
+  // ACTUALIZAR PAGINACIÓN
 
   function actualizarPaginacion() {
     const totalPaginas = Math.ceil(
       librosFiltrados.length / LIBROS_POR_PAGINA
     );
 
-    if (!paginacion || !botonAnterior || !botonSiguiente || !numerosPagina) {
+    if (
+      !paginacion ||
+      !botonAnterior ||
+      !botonSiguiente ||
+      !numerosPagina
+    ) {
       return;
     }
 
     paginacion.hidden = totalPaginas <= 1;
+
     botonAnterior.disabled = paginaActual <= 1;
     botonSiguiente.disabled = paginaActual >= totalPaginas;
 
@@ -147,7 +187,7 @@ const categorias: string[] = Array.from(
       boton.type = "button";
       boton.className = "paginacion__numero";
       boton.textContent = String(pagina);
-      boton.dataset.pagina = String(pagina);
+
       boton.setAttribute("aria-label", `Página ${pagina}`);
 
       if (pagina === paginaActual) {
@@ -163,16 +203,16 @@ const categorias: string[] = Array.from(
     }
   }
 
+  // MOSTRAR LIBROS DE LA PÁGINA ACTUAL
+
   function mostrarPagina() {
     const inicio = (paginaActual - 1) * LIBROS_POR_PAGINA;
     const fin = inicio + LIBROS_POR_PAGINA;
 
-    // Ocultar todos los libros.
     libros.forEach((libro) => {
       libro.hidden = true;
     });
 
-    // Mostrar únicamente los 6 libros de la página actual.
     librosFiltrados.slice(inicio, fin).forEach((libro) => {
       libro.hidden = false;
     });
@@ -180,22 +220,55 @@ const categorias: string[] = Array.from(
     actualizarPaginacion();
   }
 
-  // BÚSQUEDA Y FILTROS
+  // BUSCAR Y FILTRAR LIBROS
 
   function filtrarLibros() {
     const texto = normalizar(busqueda?.value || "");
 
-    librosFiltrados = libros.filter((libro) => {
-      const contenido = libro.dataset.buscar || "";
-      const categoria = normalizar(libro.dataset.categoria || "");
+    const autorSeleccionado = normalizar(
+      filtroAutor?.value || ""
+    );
 
-      const coincideTexto = contenido.includes(texto);
+    const anioSeleccionado = filtroAnio?.value || "";
+
+    librosFiltrados = libros.filter((libro) => {
+      const tarjeta = libro.querySelector<HTMLElement>(".libro");
+
+      const contenido = normalizar(
+        libro.dataset.buscar || ""
+      );
+
+      const categoria = normalizar(
+        tarjeta?.dataset.categoria || libro.dataset.categoria || ""
+      );
+
+      const autor = normalizar(
+        tarjeta?.dataset.autor || ""
+      );
+
+      const anio = tarjeta?.dataset.anio || "";
+
+      const coincideTexto =
+        contenido.includes(texto);
 
       const coincideCategoria =
         categoriaSeleccionada === "Todas" ||
         categoria === normalizar(categoriaSeleccionada);
 
-      return coincideTexto && coincideCategoria;
+      const coincideAutor =
+        !autorSeleccionado ||
+        autor === autorSeleccionado;
+
+      const coincideAnio =
+        !anioSeleccionado ||
+        anio === anioSeleccionado;
+
+      return (
+        coincideTexto &&
+        coincideCategoria &&
+        coincideAutor &&
+        coincideAnio
+      );
     });
 
     const cantidad = librosFiltrados.length;
@@ -215,27 +288,39 @@ const categorias: string[] = Array.from(
       resultados.hidden = cantidad === 0;
     }
 
-    // Cada búsqueda o filtro comienza nuevamente en la página 1.
     paginaActual = 1;
 
     mostrarPagina();
   }
 
+  // FILTRO POR CATEGORÍA
+
   botonesFiltro.forEach((boton) => {
     boton.addEventListener("click", () => {
-      categoriaSeleccionada = boton.dataset.valor || "Todas";
+      categoriaSeleccionada =
+        boton.dataset.valor || "Todas";
 
       botonesFiltro.forEach((elemento) => {
         elemento.classList.remove("filtros__opcion--activa");
+
         elemento.setAttribute("aria-pressed", "false");
       });
 
       boton.classList.add("filtros__opcion--activa");
+
       boton.setAttribute("aria-pressed", "true");
 
       filtrarLibros();
     });
   });
+
+  // FILTRO POR AUTOR Y AÑO
+
+  filtroAutor?.addEventListener("change", filtrarLibros);
+
+  filtroAnio?.addEventListener("change", filtrarLibros);
+
+  // BUSCADOR
 
   busqueda?.addEventListener("input", filtrarLibros);
 
@@ -244,11 +329,19 @@ const categorias: string[] = Array.from(
     filtrarLibros();
   });
 
-  // LIMPIAR BÚSQUEDA Y FILTROS
+  // LIMPIAR TODOS LOS FILTROS
 
   function limpiarFiltros() {
     if (busqueda) {
       busqueda.value = "";
+    }
+
+    if (filtroAutor) {
+      filtroAutor.value = "";
+    }
+
+    if (filtroAnio) {
+      filtroAnio.value = "";
     }
 
     categoriaSeleccionada = "Todas";
@@ -256,17 +349,25 @@ const categorias: string[] = Array.from(
     botonesFiltro.forEach((boton) => {
       const esTodas = boton.dataset.valor === "Todas";
 
-      boton.classList.toggle("filtros__opcion--activa", esTodas);
-      boton.setAttribute("aria-pressed", String(esTodas));
+      boton.classList.toggle(
+        "filtros__opcion--activa",
+        esTodas
+      );
+
+      boton.setAttribute(
+        "aria-pressed",
+        String(esTodas)
+      );
     });
 
     filtrarLibros();
   }
 
   botonLimpiar?.addEventListener("click", limpiarFiltros);
+
   botonLimpiarVacio?.addEventListener("click", limpiarFiltros);
 
-  // CONTROLES DE PAGINACIÓN
+  // BOTÓN PÁGINA ANTERIOR
 
   botonAnterior?.addEventListener("click", () => {
     if (paginaActual > 1) {
@@ -274,6 +375,8 @@ const categorias: string[] = Array.from(
       mostrarPagina();
     }
   });
+
+  // BOTÓN PÁGINA SIGUIENTE
 
   botonSiguiente?.addEventListener("click", () => {
     const totalPaginas = Math.ceil(
@@ -338,6 +441,12 @@ const categorias: string[] = Array.from(
   #limpiar-desde-vacio:hover {
     background: var(--color-primary);
     color: white;
+  }
+
+  #limpiar-filtros:focus-visible,
+  #limpiar-desde-vacio:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
   }
 
   .sin-resultados {

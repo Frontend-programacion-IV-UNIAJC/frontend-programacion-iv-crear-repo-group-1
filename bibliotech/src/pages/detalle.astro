@@ -1,21 +1,38 @@
 
 ---
 import Layout from "../layouts/Layout.astro";
+
+const baseUrl = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 ---
 
 <Layout
-  titulo="Detalle del libro | BiblioTech"
-  descripcion="Consulta la información detallada de cada libro."
+  titulo="Detalle de libros | BiblioTech"
+  descripcion="Selecciona un libro del catálogo para consultar su información."
   activo="catalogo"
 >
   <section class="contenedor pagina">
     <p class="rotulo">Información bibliográfica</p>
-    <h1>Detalle del libro</h1>
-    <p>Consulta los datos y características de cada publicación.</p>
 
-    <div class="pendiente">
-      Aquí aparecerán la portada, el título, el autor, el año y la descripción
-      del libro seleccionado.
+    <h1>Consulta los detalles de nuestros libros</h1>
+
+    <p class="descripcion">
+      Explora nuestro catálogo y selecciona una publicación para consultar
+      su portada, título, autor, año de publicación y descripción.
+    </p>
+
+    <div class="contenido">
+      <div class="icono" aria-hidden="true">📚</div>
+
+      <h2>Encuentra tu próximo libro</h2>
+
+      <p>
+        Cada publicación cuenta con una página individual donde podrás
+        consultar su información bibliográfica.
+      </p>
+
+      <a class="boton" href={`${baseUrl}catalogo/`}>
+        Explorar catálogo
+      </a>
     </div>
   </section>
 </Layout>
@@ -23,8 +40,8 @@ import Layout from "../layouts/Layout.astro";
 <style>
   .pagina {
     padding-top: 48px;
-    padding-bottom: 48px;
-    min-height: 350px;
+    padding-bottom: 64px;
+    min-height: 450px;
   }
 
   .rotulo {
@@ -32,12 +49,53 @@ import Layout from "../layouts/Layout.astro";
     font-weight: 700;
   }
 
-  .pendiente {
-    margin-top: 28px;
-    padding: 36px 20px;
-    border: 2px dashed var(--border-color);
+  .descripcion {
+    max-width: 650px;
+    line-height: 1.7;
+  }
+
+  .contenido {
+    max-width: 650px;
+    margin: 36px auto 0;
+    padding: 36px 24px;
+    border: 1px solid var(--border-color);
     border-radius: var(--border-radius-lg);
     text-align: center;
+  }
+
+  .icono {
+    font-size: 48px;
+    margin-bottom: 12px;
+  }
+
+  .contenido p {
+    line-height: 1.7;
     color: var(--color-text-secondary);
+  }
+
+  .boton {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 13px 24px;
+    border-radius: var(--border-radius-md);
+    background: var(--color-primary);
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .boton:hover {
+    opacity: 0.9;
+  }
+
+  .boton:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 480px) {
+    .contenido {
+      padding: 28px 18px;
+    }
   }
 </style>
